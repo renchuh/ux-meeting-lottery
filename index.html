@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UX 互助會主持人抽籤 2027–2029</title>
+
+  <!-- 單一檔案的一次性工具：樣式與行為集中在下方 <style> / <script>，方便直接傳檔。 -->
+  <style>
+    /* --- Page tokens ---
+       暫定值：這份工具獨立於任何專案，沒有載入 TLDS tokens.css，
+       所以用不帶 --tlds- 前綴的頁面變數。若日後搬進有 DS 的專案，改指向對應的 --tlds-sys-*。 */
+    :root {
+      --page-surface: #f4f6f8;
+      --page-surface-raised: #ffffff;
+      --page-surface-sunken: #e9edf1;
+      --page-text: #17222a;
+      --page-text-subtle: #5a6872;
+      --page-border: #d3dae0;
+      --page-accent: #0f766e;
+      --page-accent-text: #ffffff;
+      --page-highlight: #fff4d6;
+      --page-highlight-border: #e0a100;
+      --page-focus: #1d4ed8;
+
+      --page-space-xs: 0.25rem;
+      --page-space-sm: 0.5rem;
+      --page-space-md: 1rem;
+      --page-space-lg: 1.5rem;
+      --page-space-xl: 2.5rem;
+      --page-radius: 0.75rem;
+      --page-radius-sm: 0.375rem;
+    }
+
+    /* --- Base --- */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page-surface);
+      color: var(--page-text);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    ul,
+    ol {
+      margin: 0;
+      padding: 0;
+    }
+
+    ul,
+    ol {
+      list-style: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--page-focus);
+      outline-offset: 2px;
+    }
+
+    /* --- Page layout：區塊間距統一由這裡的 gap 決定 --- */
+    .page {
+      display: grid;
+      gap: var(--page-space-xl);
+      max-width: 72rem;
+      margin-inline: auto;
+      padding: var(--page-space-xl) var(--page-space-lg);
+    }
+
+    .page__header {
+      display: grid;
+      gap: var(--page-space-sm);
+    }
+
+    .page__title {
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+
+    .page__lead {
+      color: var(--page-text-subtle);
+    }
+
+    .section {
+      display: grid;
+      gap: var(--page-space-md);
+    }
+
+    .section__title {
+      font-size: 1.25rem;
+    }
+
+    /* --- Rules --- */
+    .rules {
+      display: grid;
+      gap: var(--page-space-xs);
+      padding-inline-start: 1.25em;
+      list-style: disc;
+      color: var(--page-text-subtle);
+    }
+
+    /* --- Pools：三組名單 --- */
+    .pools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: var(--page-space-md);
+    }
+
+    .pool {
+      display: grid;
+      align-content: start;
+      gap: var(--page-space-sm);
+      padding: var(--page-space-md);
+      border: 1px solid var(--page-border);
+      border-radius: var(--page-radius);
+      background: var(--page-surface-raised);
+    }
+
+    .pool__title {
+      font-size: 1rem;
+    }
+
+    .pool__note {
+      font-size: 0.875rem;
+      color: var(--page-text-subtle);
+    }
+
+    .pool__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--page-space-xs);
+    }
+
+    .pool__name {
+      padding: var(--page-space-xs) var(--page-space-sm);
+      border-radius: var(--page-radius-sm);
+      background: var(--page-surface-sunken);
+      font-size: 0.875rem;
+    }
+
+    /* --- Controls --- */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--page-space-sm);
+    }
+
+    .controls__status {
+      color: var(--page-text-subtle);
+    }
+
+    .button {
+      padding: var(--page-space-sm) var(--page-space-lg);
+      border: 1px solid var(--page-border);
+      border-radius: var(--page-radius-sm);
+      background: var(--page-surface-raised);
+      color: var(--page-text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .button--primary {
+      border-color: var(--page-accent);
+      background: var(--page-accent);
+      color: var(--page-accent-text);
+    }
+
+    .button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* --- Schedule：每年一列、每季一張卡 --- */
+    .schedule {
+      display: grid;
+      gap: var(--page-space-lg);
+    }
+
+    .year {
+      display: grid;
+      gap: var(--page-space-sm);
+    }
+
+    .year__title {
+      font-size: 1.125rem;
+    }
+
+    .year__quarters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: var(--page-space-md);
+    }
+
+    .quarter {
+      display: grid;
+      gap: var(--page-space-sm);
+      padding: var(--page-space-md);
+      border: 1px solid var(--page-border);
+      border-radius: var(--page-radius);
+      background: var(--page-surface-raised);
+    }
+
+    .quarter__name {
+      font-size: 1.125rem;
+    }
+
+    .quarter__range {
+      font-size: 0.875rem;
+      color: var(--page-text-subtle);
+    }
+
+    .quarter__hosts {
+      display: grid;
+      gap: var(--page-space-sm);
+    }
+
+    /* --- Slot：一個主持人名額，外觀由 data-state 決定 --- */
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--page-space-sm);
+      min-height: 3rem;
+      padding: var(--page-space-sm) var(--page-space-md);
+      border: 1px dashed var(--page-border);
+      border-radius: var(--page-radius-sm);
+      background: var(--page-surface-sunken);
+      color: var(--page-text-subtle);
+      font-weight: 600;
+    }
+
+    .slot[data-state="rolling"] {
+      border: 1px solid var(--page-highlight-border);
+      background: var(--page-highlight);
+      color: var(--page-text);
+    }
+
+    .slot[data-state="done"],
+    .slot[data-state="fixed"] {
+      border: 1px solid var(--page-accent);
+      background: var(--page-surface-raised);
+      color: var(--page-text);
+    }
+
+    .slot[data-state="done"] {
+      animation: slot-settle 0.4s ease-out;
+    }
+
+    .slot__badge {
+      padding: 0 var(--page-space-sm);
+      border-radius: var(--page-radius-sm);
+      background: var(--page-accent);
+      color: var(--page-accent-text);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    @keyframes slot-settle {
+      from { scale: 1.08; background: var(--page-highlight); }
+      to { scale: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slot[data-state="done"] {
+        animation: none;
+      }
+    }
+
+    /* --- Utility：只給 screen reader 的文字 --- */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page" data-lottery>
+    <header class="page__header">
+      <h1 class="page__title">UX 互助會主持人抽籤</h1>
+      <p class="page__lead">2027 Q1 – 2029 Q1 共 9 季，每季 2 位主持人，18 位每人輪一次。</p>
+    </header>
+
+    <section class="section" aria-labelledby="rules-title">
+      <h2 class="section__title" id="rules-title">規則</h2>
+      <ul class="rules">
+        <li>2027 Q1 已確認一位是 Molly Li，只抽另一位。</li>
+        <li>沒當過的 9 位先當：隨機排入 2027 Q1（1 位）、2027 Q2–Q4、2028 Q1。</li>
+        <li>2026 當過的 8 位順位在後：一起隨機排入 2028 Q2 – 2029 Q1。</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="pools-title">
+      <h2 class="section__title" id="pools-title">名單</h2>
+      <div class="pools" data-pools></div>
+    </section>
+
+    <section class="section" aria-labelledby="schedule-title">
+      <h2 class="section__title" id="schedule-title">抽籤結果</h2>
+
+      <div class="controls">
+        <button class="button button--primary" type="button" data-action="start">開始抽籤</button>
+        <button class="button" type="button" data-action="reveal">直接揭曉全部</button>
+        <button class="button" type="button" data-action="copy" disabled>複製結果</button>
+        <p class="controls__status" data-status role="status"></p>
+      </div>
+
+      <div class="schedule" data-schedule></div>
+
+      <!-- 動畫中每 60ms 換一次名字，不適合直接唸出來；定格的結果改由這裡一次一筆播報。 -->
+      <p class="visually-hidden" data-announcer aria-live="polite"></p>
+    </section>
+  </main>
+
+  <template data-pool-template>
+    <article class="pool">
+      <h3 class="pool__title"></h3>
+      <p class="pool__note"></p>
+      <ul class="pool__list"></ul>
+    </article>
+  </template>
+
+  <template data-year-template>
+    <section class="year">
+      <h3 class="year__title"></h3>
+      <div class="year__quarters"></div>
+    </section>
+  </template>
+
+  <template data-quarter-template>
+    <article class="quarter">
+      <header>
+        <h4 class="quarter__name"></h4>
+        <p class="quarter__range"></p>
+      </header>
+      <ol class="quarter__hosts"></ol>
+    </article>
+  </template>
+
+  <template data-slot-template>
+    <li class="slot" data-slot data-state="empty">
+      <span data-slot-name>待抽</span>
+    </li>
+  </template>
+
+  <script type="module">
+    // ===== Data：要改名單或規則，只改這一段 =====
+
+    const HOSTS_PER_QUARTER = 2;
+
+    const POOLS = {
+      new: {
+        title: '沒當過（優先）',
+        note: '排入 2027 Q1 – 2028 Q1',
+        members: [
+          'Peter P Wu', 'Karen Shen', 'Ivory Cheng', 'Joyce T Huang', 'Ann Yu',
+          'Rachel Lombart', 'Michael Fu', 'Linda C Lee', 'Michael Mundell',
+        ],
+      },
+      past: {
+        title: '2026 當過（順位在後）',
+        note: '排入 2028 Q2 – 2029 Q1',
+        members: [
+          'ShuHan Yang', 'Stanley Tung', 'Pei Chen', 'Amiga Chin',
+          'Raymond Chang', 'Mei Hung', 'JenChu Hsu', 'Sparda Wei',
+        ],
+      },
+    };
+
+    const FIXED_BADGE = '已確認';
+
+    // pool：這一季的名額從哪個池子抽。fixed：已確認、不用抽的人。
+    const QUARTERS = [
+      { year: 2027, quarter: 'Q1', range: '01/01–03/31', pool: 'new', fixed: ['Molly Li'] },
+      { year: 2027, quarter: 'Q2', range: '04/01–06/30', pool: 'new', fixed: [] },
+      { year: 2027, quarter: 'Q3', range: '07/01–09/30', pool: 'new', fixed: [] },
+      { year: 2027, quarter: 'Q4', range: '10/01–12/31', pool: 'new', fixed: [] },
+      { year: 2028, quarter: 'Q1', range: '01/01–03/31', pool: 'new', fixed: [] },
+      { year: 2028, quarter: 'Q2', range: '04/01–06/30', pool: 'past', fixed: [] },
+      { year: 2028, quarter: 'Q3', range: '07/01–09/30', pool: 'past', fixed: [] },
+      { year: 2028, quarter: 'Q4', range: '10/01–12/31', pool: 'past', fixed: [] },
+      { year: 2029, quarter: 'Q1', range: '01/01–03/31', pool: 'past', fixed: [] },
+    ];
+
+    // 每格名字輪播的時間與換名字的間隔。
+    const ROLL_DURATION_MS = 1100;
+    const ROLL_INTERVAL_MS = 60;
+
+    // ===== Logic（不碰 DOM）=====
+    // <logic>
+
+    // 用 crypto 而不是 Math.random；超出範圍的值重抽，避免取模造成機率不均。
+    function randomInt(maxExclusive) {
+      const RANGE = 0x100000000;
+      const limit = RANGE - (RANGE % maxExclusive);
+      const buffer = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(buffer);
+      } while (buffer[0] >= limit);
+      return buffer[0] % maxExclusive;
+    }
+
+    // Fisher–Yates
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = randomInt(i + 1);
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    // 回傳每一季的主持人：[{ year, quarter, range, pool, hosts: [{ name, isFixed }] }]
+    function drawSchedule(quarters, pools, hostsPerQuarter) {
+      const queues = Object.fromEntries(
+        Object.entries(pools).map(([key, pool]) => [key, shuffle(pool.members)]),
+      );
+
+      const schedule = quarters.map((quarter) => {
+        const hosts = quarter.fixed.map((name) => ({ name, isFixed: true }));
+        while (hosts.length < hostsPerQuarter) {
+          const name = queues[quarter.pool].shift();
+          if (name === undefined) {
+            throw new Error(`「${quarter.pool}」名單人數不足，排不滿 ${quarter.year} ${quarter.quarter}`);
+          }
+          hosts.push({ name, isFixed: false });
+        }
+        return { ...quarter, hosts };
+      });
+
+      const leftover = Object.values(queues).flat();
+      if (leftover.length > 0) {
+        throw new Error(`名額不足，有人沒被排入：${leftover.join('、')}`);
+      }
+      return schedule;
+    }
+
+    function formatSchedule(schedule) {
+      const lines = schedule.map(({ year, quarter, range, hosts }) => {
+        const names = hosts.map((host) => host.name).join('、');
+        return `${year} ${quarter}（${range}）：${names}`;
+      });
+      return ['UX 互助會主持人 2027 Q1 – 2029 Q1', ...lines].join('\n');
+    }
+
+    // </logic>
+
+    // ===== Render =====
+
+    function cloneTemplate(name) {
+      return document.querySelector(`[data-${name}-template]`).content.firstElementChild.cloneNode(true);
+    }
+
+    function renderPools(container, pools) {
+      container.replaceChildren(...pools.map(createPool));
+    }
+
+    function createPool({ title, note, members }) {
+      const pool = cloneTemplate('pool');
+      pool.querySelector('.pool__title').textContent = `${title}・${members.length} 位`;
+      pool.querySelector('.pool__note').textContent = note;
+      pool.querySelector('.pool__list').replaceChildren(...members.map(createPoolName));
+      return pool;
+    }
+
+    function createPoolName(name) {
+      const item = document.createElement('li');
+      item.className = 'pool__name';
+      item.textContent = name;
+      return item;
+    }
+
+    // 畫出空白的季別卡片，回傳每一季對應的 slot elements（順序同 quarters）。
+    function renderSchedule(container, quarters, hostsPerQuarter) {
+      const years = [...new Set(quarters.map((quarter) => quarter.year))];
+      const slotsByQuarter = [];
+
+      const yearElements = years.map((year) => {
+        const yearElement = cloneTemplate('year');
+        yearElement.querySelector('.year__title').textContent = `${year} 年`;
+
+        const cards = quarters
+          .filter((quarter) => quarter.year === year)
+          .map((quarter) => {
+            const { card, slots } = createQuarter(quarter, hostsPerQuarter);
+            slotsByQuarter.push(slots);
+            return card;
+          });
+        yearElement.querySelector('.year__quarters').replaceChildren(...cards);
+        return yearElement;
+      });
+
+      container.replaceChildren(...yearElements);
+      return slotsByQuarter;
+    }
+
+    function createQuarter(quarter, hostsPerQuarter) {
+      const card = cloneTemplate('quarter');
+      card.querySelector('.quarter__name').textContent = `${quarter.year} ${quarter.quarter}`;
+      card.querySelector('.quarter__range').textContent = quarter.range;
+
+      const slots = Array.from({ length: hostsPerQuarter }, (_, index) => {
+        const slot = cloneTemplate('slot');
+        const fixedName = quarter.fixed[index];
+        if (fixedName) {
+          setSlot(slot, 'fixed', fixedName);
+        }
+        return slot;
+      });
+      card.querySelector('.quarter__hosts').replaceChildren(...slots);
+      return { card, slots };
+    }
+
+    function setSlot(slot, state, name) {
+      slot.dataset.state = state;
+      slot.querySelector('[data-slot-name]').textContent = name;
+
+      const hasBadge = slot.querySelector('.slot__badge') !== null;
+      if (state === 'fixed' && !hasBadge) {
+        const badge = document.createElement('span');
+        badge.className = 'slot__badge';
+        badge.textContent = FIXED_BADGE;
+        slot.append(badge);
+      }
+    }
+
+    // ===== Lottery component =====
+
+    function initLottery(root) {
+      const startButton = root.querySelector('[data-action="start"]');
+      const revealButton = root.querySelector('[data-action="reveal"]');
+      const copyButton = root.querySelector('[data-action="copy"]');
+      const status = root.querySelector('[data-status]');
+      const announcer = root.querySelector('[data-announcer]');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      renderPools(root.querySelector('[data-pools]'), Object.values(POOLS));
+      const slotsByQuarter = renderSchedule(root.querySelector('[data-schedule]'), QUARTERS, HOSTS_PER_QUARTER);
+
+      let schedule = null;
+      // 每次開始都換一個新的 run；舊的動畫看到自己不是現任 run 就停手。
+      let currentRun = null;
+
+      startButton.addEventListener('click', start);
+      revealButton.addEventListener('click', revealAll);
+      copyButton.addEventListener('click', copyResult);
+
+      async function start() {
+        const run = beginRun();
+        startButton.textContent = '重新抽';
+
+        if (prefersReducedMotion.matches) {
+          finish(run);
+          return;
+        }
+
+        status.textContent = '抽籤中…';
+        for (const { slot, host, candidates } of pendingSlots()) {
+          await roll(slot, host.name, candidates, run);
+          if (run !== currentRun) return;
+        }
+        finish(run);
+      }
+
+      function revealAll() {
+        // 動畫進行中：直接把這一輪的結果攤開。還沒抽過或已抽完：重抽一輪並直接顯示。
+        const isRolling = currentRun !== null && !currentRun.isFinished;
+        const run = isRolling ? currentRun : beginRun();
+        startButton.textContent = '重新抽';
+        finish(run);
+      }
+
+      function beginRun() {
+        schedule = drawSchedule(QUARTERS, POOLS, HOSTS_PER_QUARTER);
+        currentRun = { isFinished: false };
+        copyButton.disabled = true;
+        pendingSlots().forEach(({ slot }) => setSlot(slot, 'empty', '待抽'));
+        return currentRun;
+      }
+
+      function finish(run) {
+        // 換掉 currentRun 讓還在輪播的動畫停下來，再把所有名額填成最終結果。
+        currentRun = { isFinished: true };
+        run.isFinished = true;
+        pendingSlots().forEach(({ slot, host }) => setSlot(slot, 'done', host.name));
+        copyButton.disabled = false;
+        status.textContent = '抽籤完成';
+        announcer.textContent = formatSchedule(schedule);
+      }
+
+      // 所有要抽的名額（不含已確認的），附上輪播時可以顯示的候選名字。
+      function pendingSlots() {
+        return schedule.flatMap((quarter, quarterIndex) =>
+          quarter.hosts
+            .map((host, hostIndex) => ({
+              slot: slotsByQuarter[quarterIndex][hostIndex],
+              host,
+              candidates: POOLS[quarter.pool].members,
+            }))
+            .filter(({ host }) => !host.isFixed));
+      }
+
+      function roll(slot, finalName, candidates, run) {
+        return new Promise((resolve) => {
+          const startedAt = performance.now();
+
+          const timer = setInterval(() => {
+            if (run !== currentRun) {
+              clearInterval(timer);
+              resolve();
+              return;
+            }
+            if (performance.now() - startedAt >= ROLL_DURATION_MS) {
+              clearInterval(timer);
+              setSlot(slot, 'done', finalName);
+              resolve();
+              return;
+            }
+            setSlot(slot, 'rolling', candidates[randomInt(candidates.length)]);
+          }, ROLL_INTERVAL_MS);
+        });
+      }
+
+      async function copyResult() {
+        try {
+          await navigator.clipboard.writeText(formatSchedule(schedule));
+          status.textContent = '已複製結果，可以貼到 Teams';
+        } catch {
+          status.textContent = '複製失敗，請手動選取結果複製';
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-lottery]').forEach(initLottery);
+  </script>
+</body>
+</html>
